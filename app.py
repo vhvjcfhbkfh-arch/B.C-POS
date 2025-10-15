@@ -8,6 +8,8 @@ import os
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment
 import io
+import random
+import string
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get('SESSION_SECRET', 'dev-secret-key-change-in-production')
@@ -373,6 +375,133 @@ def logout():
     log_activity(current_user.id, current_user.name, 'Logout')
     logout_user()
     return redirect(url_for('login'))
+
+@app.route('/forgot-password', methods=['GET', 'POST'])
+def forgot_password():
+    """Request password reset via email or phone"""
+    if request.method == 'POST':
+        identifier = request.form.get('identifier')  # email or phone
+        
+        if not identifier:
+            flash('Please enter your email or phone number', 'error')
+            return render_template('forgot_password.html')
+        
+        conn = get_db()
+        cursor = conn.cursor()
+        
+        # Check if user exists by email or phone
+        cursor.execute(
+            "SELECT * FROM users WHERE email = ? OR phone = ?",
+            (identifier, identifier)
+        )
+        user = cursor.fetchone()
+        
+        if not user:
+            # Don't reveal if user exists or not for security
+            flash('If an account exists with this information, a verification code has been generated.', 'info')
+            conn.close()
+            return render_template('forgot_password.html')
+        
+        # Generate 6-digit verification code
+        verification_code = ''.join(random.choices(string.digits, k=6))
+        
+        # Store token (expires in 30 minutes)
+        from datetime import timedelta
+        expires_at = (datetime.now() + timedelta(minutes=30)).strftime('%Y-%m-%d %H:%M:%S')
+        
+        cursor.execute(
+            "INSERT INTO password_reset_tokens (user_id, token, created_at, expires_at, used) VALUES (?, ?, ?, ?, 0)",
+            (user['id'], verification_code, datetime.now().strftime('%Y-%m-%d %H:%M:%S'), expires_at)
+        )
+        conn.commit()
+        conn.close()
+        
+        # In production, send via SMS/Email. For now, display it (development mode)
+        flash(f'Verification code: {verification_code} (Valid for 30 minutes)', 'success')
+        flash('In production, this code would be sent via SMS/Email', 'info')
+        
+        # Log activity
+        log_activity(user['id'], user['name'], 'Password Reset Request', f'Requested via {identifier}')
+        
+        return redirect(url_for('verify_reset_code', identifier=identifier))
+    
+    return render_template('forgot_password.html')
+
+@app.route('/verify-reset-code', methods=['GET', 'POST'])
+def verify_reset_code():
+    """Verify the reset code and allow password reset"""
+    identifier = request.args.get('identifier') or request.form.get('identifier')
+    
+    if request.method == 'POST':
+        code = request.form.get('code')
+        new_password = request.form.get('new_password')
+        confirm_password = request.form.get('confirm_password')
+        
+        if not all([code, new_password, confirm_password]):
+            flash('All fields are required', 'error')
+            return render_template('verify_reset_code.html', identifier=identifier)
+        
+        if new_password != confirm_password:
+            flash('Passwords do not match', 'error')
+            return render_template('verify_reset_code.html', identifier=identifier)
+        
+        if len(new_password) < 6:
+            flash('Password must be at least 6 characters', 'error')
+            return render_template('verify_reset_code.html', identifier=identifier)
+        
+        conn = get_db()
+        cursor = conn.cursor()
+        
+        # Get user
+        cursor.execute(
+            "SELECT * FROM users WHERE email = ? OR phone = ?",
+            (identifier, identifier)
+        )
+        user = cursor.fetchone()
+        
+        if not user:
+            flash('Invalid request', 'error')
+            conn.close()
+            return redirect(url_for('login'))
+        
+        # Verify token
+        cursor.execute(
+            """SELECT * FROM password_reset_tokens 
+               WHERE user_id = ? AND token = ? AND used = 0 
+               AND datetime(expires_at) > datetime('now', 'localtime')
+               ORDER BY id DESC LIMIT 1""",
+            (user['id'], code)
+        )
+        token = cursor.fetchone()
+        
+        if not token:
+            flash('Invalid or expired verification code', 'error')
+            conn.close()
+            return render_template('verify_reset_code.html', identifier=identifier)
+        
+        # Update password
+        hashed_password = generate_password_hash(new_password)
+        cursor.execute(
+            "UPDATE users SET password = ? WHERE id = ?",
+            (hashed_password, user['id'])
+        )
+        
+        # Mark token as used
+        cursor.execute(
+            "UPDATE password_reset_tokens SET used = 1 WHERE id = ?",
+            (token['id'],)
+        )
+        
+        conn.commit()
+        conn.close()
+        
+        # Log activity
+        log_activity(user['id'], user['name'], 'Password Reset', 'Password successfully reset')
+        
+        flash('Password reset successful! Please login with your new password.', 'success')
+        return redirect(url_for('login'))
+    
+    return render_template('verify_reset_code.html', identifier=identifier)
 
 @app.route('/admin/dashboard')
 @login_required
@@ -1289,6 +1418,151 @@ def delete_sale(sale_id):
     conn.close()
     
     return jsonify({'success': True, 'message': 'Sale deleted successfully'})
+
+@app.route('/employee/close-stock', methods=['POST'])
+@login_required
+def close_stock():
+    """Employee closes stock for the day - sends report to admin automatically"""
+    today = datetime.now().strftime('%Y-%m-%d')
+    
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    # Check if already closed today
+    cursor.execute(
+        "SELECT COUNT(*) FROM stock_closures WHERE user_id = ? AND closure_date = ?",
+        (current_user.id, today)
+    )
+    if cursor.fetchone()[0] > 0:
+        conn.close()
+        return jsonify({'success': False, 'message': 'Stock already closed for today'})
+    
+    # Get today's sales for this employee
+    cursor.execute(
+        "SELECT SUM(total) as total_sales, SUM(quantity) as total_items FROM sales WHERE sold_by = ? AND date = ?",
+        (current_user.name, today)
+    )
+    result = cursor.fetchone()
+    total_sales = result['total_sales'] or 0
+    total_items = result['total_items'] or 0
+    
+    # Record stock closure
+    cursor.execute(
+        "INSERT INTO stock_closures (user_id, user_name, closure_date, total_sales, total_items, report_sent) VALUES (?, ?, ?, ?, ?, 1)",
+        (current_user.id, current_user.name, today, total_sales, total_items)
+    )
+    
+    conn.commit()
+    conn.close()
+    
+    # Log activity
+    log_activity(current_user.id, current_user.name, 'Close Stock', f'Closed stock for {today}. Sales: KES {total_sales:.2f}, Items: {total_items}')
+    
+    return jsonify({
+        'success': True, 
+        'message': f'Stock closed. Total sales: KES {total_sales:.2f}, Items sold: {total_items}'
+    })
+
+@app.route('/employee/export-stock-pdf')
+@login_required
+def export_stock_pdf():
+    """Export employee's daily sales and current stock as Excel (named PDF for user clarity)"""
+    today = datetime.now().strftime('%Y-%m-%d')
+    
+    conn = get_db()
+    cursor = conn.cursor()
+    
+    # Get today's sales
+    cursor.execute(
+        "SELECT * FROM sales WHERE sold_by = ? AND date = ? ORDER BY id",
+        (current_user.name, today)
+    )
+    sales = cursor.fetchall()
+    
+    # Get current stock levels
+    cursor.execute("SELECT * FROM products ORDER BY name")
+    products = cursor.fetchall()
+    
+    conn.close()
+    
+    # Create Excel workbook
+    wb = Workbook()
+    
+    # Sales sheet
+    ws_sales = wb.active
+    ws_sales.title = "Daily Sales"
+    
+    headers = ['Date', 'Product', 'Quantity', 'Total (KES)', 'Cash (KES)', 'M-Pesa (KES)', 'Payment Mode']
+    ws_sales.append(headers)
+    
+    for cell in ws_sales[1]:
+        cell.font = Font(bold=True)
+        cell.alignment = Alignment(horizontal='center')
+    
+    total_sales = 0
+    total_qty = 0
+    for sale in sales:
+        ws_sales.append([
+            sale['date'],
+            sale['product_name'],
+            sale['quantity'],
+            f"{sale['total']:.2f}",
+            f"{sale['cash_amount'] if sale['cash_amount'] else 0:.2f}",
+            f"{sale['mpesa_amount'] if sale['mpesa_amount'] else 0:.2f}",
+            sale['payment_mode'] if sale['payment_mode'] else 'Cash'
+        ])
+        total_sales += sale['total']
+        total_qty += sale['quantity']
+    
+    # Add totals row
+    ws_sales.append(['TOTAL', '', total_qty, f"{total_sales:.2f}", '', '', ''])
+    last_row = ws_sales.max_row
+    for cell in ws_sales[last_row]:
+        cell.font = Font(bold=True)
+    
+    # Stock sheet
+    ws_stock = wb.create_sheet("Current Stock")
+    stock_headers = ['Product', 'Current Stock', 'Selling Price (KES)', 'Status']
+    ws_stock.append(stock_headers)
+    
+    for cell in ws_stock[1]:
+        cell.font = Font(bold=True)
+        cell.alignment = Alignment(horizontal='center')
+    
+    for product in products:
+        status = 'Low Stock' if product['stock'] <= 3 else 'OK'
+        ws_stock.append([
+            product['name'],
+            product['stock'],
+            f"{product['price']:.2f}",
+            status
+        ])
+    
+    # Auto-size columns
+    for ws in [ws_sales, ws_stock]:
+        for column in ws.columns:
+            max_length = 0
+            column_letter = column[0].column_letter
+            for cell in column:
+                try:
+                    if len(str(cell.value)) > max_length:
+                        max_length = len(str(cell.value))
+                except:
+                    pass
+            adjusted_width = min(max_length + 2, 50)
+            ws.column_dimensions[column_letter].width = adjusted_width
+    
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+    
+    filename = f"stock_report_{current_user.name}_{today}.xlsx"
+    return send_file(
+        output,
+        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        as_attachment=True,
+        download_name=filename
+    )
 
 if __name__ == '__main__':
     init_db()
