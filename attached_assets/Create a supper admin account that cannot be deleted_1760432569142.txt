@@ -1,0 +1,102 @@
+1. Create a supper admin account that cannot be deleted: 
+user name: Black Celestial Developers
+Email: blackcelestial254@gmail.com
+Password: Nathan@0792533282
+Phone: 0712062018
+Role: Developer
+Nb will have all the admin power and some extras like changing the terms and conditions (every time the terms is change will update the last time updated)
+2. In admin account product management window for some reasons, I can’t edit the product (when I click the edit pen, I want to be able to, remove or change the image of the product, edit price (BP&SP) and also change the name of the product)
+3. In admin account add account management hence will be able to help employee change password if forgotten and user name, change admin password and user name, create new employee and admi account
+* For admin account while registering will be required to provide user name, password(must be at least six characters), phone number, email address, Business Name (e.g., Lobz Tech Hub), Business Type (optional: e.g., Retail, national id, Cyber, CCTV Services), Business Location (e.g., Lodwar Town), Currency (KES by default), Enable daily Excel report auto-upload to Google Sheets: yes/no, Add recurring expenses now: (e.g., Rent, Power, Wi-Fi — can be filled later), 
+* For employee account while registering will be required to provide user name, password(must be at least six characters), phone number, email address, national id, Role/Position (optional, e.g., Cashier, Sales Rep, Shop Assistant), Date of Hire (auto-generated when the account is created), Contract Period (optional field (also add an option to upload contract document in pdf)— e.g., 3 years), Every employee activity should be automatically recorded, add passport that can only be viewed in employee account manager
+N/B: Employee Passwords are encrypted (hashed) before being stored in the database, Employees cannot reset passwords — only admin can, If an employee is terminated, admin marks their account as “Inactive” (instead of deleting) to preserve sales history. The admin can download employee details in pdf format
+4. In login page add forget password if the account belongs to employee will be asked to contact the admin providing the admin call details bellow, if its employee account procced to verifying his account through email or phone
+5. For a product to be considered low must be three and bellow
+6. Remove the profit formular on top of admin dash board
+7. Add comas in amount for easy reading e.g 1,500 instead of 1500
+8. In employee account/my sales/my sales history remove the use of KES i.e instead of KES 2000.00 just  use 2,000 and after/end of every column add a total 
+9. Export to excel error in admin account (the bellow error message)
+AttributeError
+AttributeError: 'sqlite3.Row' object has no attribute 'get' 
+Traceback (most recent call last)
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask/app.py", line 1536, in __call__
+* return self.wsgi_app(environ, start_response)
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask/app.py", line 1514, in wsgi_app
+* response = self.handle_exception(e)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask/app.py", line 1511, in wsgi_app
+* response = self.full_dispatch_request()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask/app.py", line 919, in full_dispatch_request
+* rv = self.handle_user_exception(e)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask/app.py", line 917, in full_dispatch_request
+* rv = self.dispatch_request()
+     ^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask/app.py", line 902, in dispatch_request
+* return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask_login/utils.py", line 290, in decorated_view
+* return current_app.ensure_sync(func)(*args, **kwargs)
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/app.py", line 830, in export_daily_sales
+* f"{sale.get('cash_amount', 0):.2f}",
+   ^^^^^^^^
+AttributeError: 'sqlite3.Row' object has no attribute 'get' 
+The debugger caught an exception in your WSGI application. You can now look at the traceback which led to the error.
+To switch between the interactive traceback and the plaintext one, you can click on the "Traceback" headline. From the text traceback you can also create a paste of it.
+
+10. All sales in admin account is giving the bellow error
+UndefinedError
+jinja2.exceptions.UndefinedError: 'datetime' is undefined 
+Traceback (most recent call last)
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask/app.py", line 1536, in __call__
+* return self.wsgi_app(environ, start_response)
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask/app.py", line 1514, in wsgi_app
+* response = self.handle_exception(e)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask/app.py", line 1511, in wsgi_app
+* response = self.full_dispatch_request()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask/app.py", line 919, in full_dispatch_request
+* rv = self.handle_user_exception(e)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask/app.py", line 917, in full_dispatch_request
+* rv = self.dispatch_request()
+     ^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask/app.py", line 902, in dispatch_request
+* return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask_login/utils.py", line 290, in decorated_view
+* return current_app.ensure_sync(func)(*args, **kwargs)
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/app.py", line 555, in admin_sales
+* return render_template('admin/sales.html', sales=sales)
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+* return _render(app, template, context)
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+* rv = template.render(context)
+     ^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+* self.environment.handle_exception()
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+* raise rewrite_traceback_stack(source=source)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+* File "/home/runner/workspace/templates/admin/sales.html", line 1, in top-level template code
+{% extends "base.html" %}
+* File "/home/runner/workspace/templates/base.html", line 97, in top-level template code
+{% block content %}{% endblock %}
+* File "/home/runner/workspace/templates/admin/sales.html", line 8, in block 'content'
+<a href="{{ url_for('export_daily_sales') }}?date={{ datetime.now().strftime('%Y-%m-%d') }}" class="btn btn-success">
+* File "/home/runner/workspace/.pythonlibs/lib/python3.11/site-packages/jinja2/environment.py", line 490, in getattr
+* return getattr(obj, attribute)
+       ^^^^^^^^^^^^^^^^^^^^^^^
+jinja2.exceptions.UndefinedError: 'datetime' is undefined 
+The debugger caught an exception in your WSGI application. You can now look at the traceback which led to the error.
+To switch between the interactive traceback and the plaintext one, you can click on the "Traceback" headline. From the text traceback you can also create a paste of it.
+

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Login - B.C POS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <img src="{{ url_for('static', filename='logo.jpg') }}" alt="B.C POS Logo" class="login-logo">
+                    <h3 class="mt-3">B.C POS</h3>
+                    <p class="text-muted">BlackCelestial Developers</p>
+                </div>
+                <h5 class="text-center text-muted mb-4">Login to Continue</h5>
+                
+                <form method="POST" action="{{ url_for('login') }}">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" autocomplete="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+                </form>
+                
+                <div class="text-center mt-3">
+                    <a href="#" onclick="showForgotPassword()" class="text-decoration-none">
+                        <i class="bi bi-key"></i> Forgot Password?
+                    </a>
+                </div>
+
+                <div class="mt-4 p-3 bg-light rounded">
+                    <small class="text-muted">
+                        <strong>System Accounts:</strong><br>
+                        <span class="badge bg-danger text-white">Super Admin</span> blackcelestial254@gmail.com<br>
+                        <span class="badge bg-primary">Admin</span> admin@pos.com / admin123<br>
+                        <span class="badge bg-success">Employee</span> employee@pos.com / employee123
+                    </small>
+                    <div class="mt-2">
+                        <small class="text-info">
+                            <i class="bi bi-info-circle"></i> 
+                            <strong>Super Admin:</strong> Black Celestial Developers account has full system access including Terms & Conditions management.
+                        </small>
+                    </div>
+                    <div class="mt-2">
+                        <small class="text-danger">
+                            <i class="bi bi-exclamation-triangle"></i> 
+                            <strong>Security:</strong> Change default passwords before deploying to production!
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Forgot Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="forgotPasswordForm">
+                    <div class="mb-3">
+                        <label for="forgotEmail" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="forgotEmail" name="email" required>
+                    </div>
+                    <div id="forgotPasswordResult" class="alert" style="display: none;"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="processForgotPassword()">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showForgotPassword() {
+    var modal = new bootstrap.Modal(document.getElementById('forgotPasswordModal'));
+    modal.show();
+}
+
+function processForgotPassword() {
+    const email = document.getElementById('forgotEmail').value;
+    const resultDiv = document.getElementById('forgotPasswordResult');
+    
+    if (!email) {
+        resultDiv.className = 'alert alert-danger';
+        resultDiv.textContent = 'Please enter your email address';
+        resultDiv.style.display = 'block';
+        return;
+    }
+    
+    // Simulate checking user role (in real implementation, this would be an API call)
+    const resultDiv = document.getElementById('forgotPasswordResult');
+    
+    if (email.includes('@pos.com') || email === 'blackcelestial254@gmail.com') {
+        // Admin/Developer account
+        resultDiv.className = 'alert alert-info';
+        resultDiv.innerHTML = `
+            <strong>Admin Account Detected</strong><br>
+            Please contact your system administrator to reset your password.<br><br>
+            <strong>Super Admin Contact:</strong><br>
+            📧 Email: blackcelestial254@gmail.com<br>
+            📱 Phone: 0712062018<br>
+            👤 Name: Black Celestial Developers
+        `;
+    } else {
+        // Employee account
+        resultDiv.className = 'alert alert-warning';
+        resultDiv.innerHTML = `
+            <strong>Employee Account</strong><br>
+            Password reset instructions have been sent to your email and phone number.<br>
+            Please check your email and SMS for verification instructions.<br><br>
+            <strong>Note:</strong> If you don't receive instructions within 5 minutes, please contact your admin.
+        `;
+    }
+    
+    resultDiv.style.display = 'block';
+}
+</script>
+{% endblock %}

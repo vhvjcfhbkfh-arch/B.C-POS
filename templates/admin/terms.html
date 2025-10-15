@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Terms & Conditions Management - B.C POS{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-file-text"></i> Terms & Conditions Management
+                </h5>
+                <span class="badge bg-warning text-dark">Developer Only</span>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Super Admin Feature:</strong> Update the system's Terms & Conditions. Every change is tracked with timestamp and your name. All versions are preserved for audit purposes.
+                </div>
+
+                {% if terms_history %}
+                <div class="mb-4">
+                    <h6 class="text-muted">Terms & Conditions History</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Version</th>
+                                    <th>Last Updated</th>
+                                    <th>Updated By</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for term in terms_history %}
+                                <tr>
+                                    <td>v{{ term.id }}</td>
+                                    <td>{{ term.last_updated }}</td>
+                                    <td>{{ term.updated_by }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="viewVersion({{ term.id }})" type="button">
+                                            <i class="bi bi-eye"></i> View
+                                        </button>
+                                        {% if term.id == current_terms_id %}
+                                        <span class="badge bg-success">Current</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if terms %}
+                <div class="mb-4">
+                    <h6 class="text-muted">Current Terms & Conditions</h6>
+                    <div class="alert alert-secondary">
+                        <div class="mb-2">
+                            <strong>Last Updated:</strong> {{ terms['last_updated'] }}<br>
+                            <strong>Updated By:</strong> {{ terms['updated_by'] }}
+                        </div>
+                        <hr>
+                        <pre style="white-space: pre-wrap; word-wrap: break-word; font-family: inherit;">{{ terms['content'] }}</pre>
+                    </div>
+                </div>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('update_terms') }}">
+                    <div class="mb-3">
+                        <label for="content" class="form-label">
+                            <i class="bi bi-pencil"></i> New Terms & Conditions
+                        </label>
+                        <textarea 
+                            class="form-control" 
+                            id="content" 
+                            name="content" 
+                            rows="15" 
+                            required
+                            placeholder="Enter the complete Terms & Conditions here...">{% if terms %}{{ terms['content'] }}{% endif %}</textarea>
+                        <small class="text-muted">This will replace the current terms and conditions.</small>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Update Terms & Conditions
+                        </button>
+                        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Version View Modal -->
+<div class="modal fade" id="versionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Terms & Conditions - Version <span id="versionNumber"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <strong>Updated:</strong> <span id="versionDate"></span><br>
+                    <strong>Updated By:</strong> <span id="versionAuthor"></span>
+                </div>
+                <hr>
+                <div id="versionContent" style="white-space: pre-wrap; word-wrap: break-word; max-height: 400px; overflow-y: auto;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function viewVersion(versionId) {
+    // Fetch version data via AJAX
+    fetch(`/admin/terms/version/${versionId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('versionNumber').textContent = data.version.id;
+                document.getElementById('versionDate').textContent = data.version.last_updated;
+                document.getElementById('versionAuthor').textContent = data.version.updated_by;
+                document.getElementById('versionContent').textContent = data.version.content;
+            } else {
+                alert('Error loading version: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error loading version data');
+        });
+    
+    var modal = new bootstrap.Modal(document.getElementById('versionModal'));
+    modal.show();
+}
+
+// Add confirmation for terms update
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form[action*="update_terms"]');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (!confirm('Are you sure you want to update the Terms & Conditions? This action cannot be undone.')) {
+                e.preventDefault();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

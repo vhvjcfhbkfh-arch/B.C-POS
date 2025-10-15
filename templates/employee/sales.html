@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}My Sales{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-receipt"></i> My Sales History</h2>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Total</th>
+                        <th>Cash</th>
+                        <th>M-Pesa</th>
+                        <th>Payment Mode</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set total_amount = 0 %}
+                    {% set total_cash = 0 %}
+                    {% set total_mpesa = 0 %}
+                    {% set total_quantity = 0 %}
+                    
+                    {% for sale in sales %}
+                    {% set total_amount = total_amount + sale.total %}
+                    {% set total_cash = total_cash + (sale.cash_amount or 0) %}
+                    {% set total_mpesa = total_mpesa + (sale.mpesa_amount or 0) %}
+                    {% set total_quantity = total_quantity + sale.quantity %}
+                    
+                    <tr>
+                        <td>{{ sale.date }}</td>
+                        <td>{{ sale.product_name }}</td>
+                        <td>{{ sale.quantity }}</td>
+                        <td>{{ sale.total|format_number }}</td>
+                        <td>{{ (sale.cash_amount or 0)|format_number }}</td>
+                        <td>{{ (sale.mpesa_amount or 0)|format_number }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'primary' if sale.payment_mode == 'Cash' else ('success' if sale.payment_mode == 'M-Pesa' else 'info') }}">
+                                {{ sale.payment_mode or 'Cash' }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">No sales recorded yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                {% if sales %}
+                <tfoot>
+                    <tr class="table-success">
+                        <th colspan="2"><strong>Totals</strong></th>
+                        <th><strong>{{ total_quantity }}</strong></th>
+                        <th><strong>{{ total_amount|format_number }}</strong></th>
+                        <th><strong>{{ total_cash|format_number }}</strong></th>
+                        <th><strong>{{ total_mpesa|format_number }}</strong></th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

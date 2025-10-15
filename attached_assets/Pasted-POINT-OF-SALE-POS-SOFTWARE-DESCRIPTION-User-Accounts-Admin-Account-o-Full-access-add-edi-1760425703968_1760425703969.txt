@@ -1,0 +1,84 @@
+POINT OF SALE (POS) SOFTWARE DESCRIPTION
+👤 User Accounts
+•	Admin Account:
+o	Full access (add/edit/delete products, manage prices, adjust stock, manage expenses, view profit reports).
+o	Can also perform sales.
+o	Can add recurring expenses (rent, power, Wi-Fi, etc.) that are automatically included in profit calculations.
+•	Employee Account:
+o	Can sell products using the cart system.
+o	Can record expenses with optional image proof.
+o	Cannot edit or delete existing data.
+________________________________________
+🛒 Sales System
+•	Each sale allows multiple items to be added to a cart.
+•	The cart displays:
+o	Product name
+o	Quantity
+o	Price per unit
+o	Subtotal
+o	Running total
+•	At checkout:
+o	Employee selects Cash, M-Pesa, or Both as payment method.
+o	System calculates total and records the transaction.
+o	A receipt is generated (printable/exportable).
+o	Cart clears after completion.
+________________________________________
+💰 Profit Calculation
+Profit = SP − BP − EXPE = PROF
+Where:
+•	SP = Total Selling Price (sum of all sales)
+•	BP = Total Buying Price (stock cost)
+•	EXPE = Total Expenses (daily + recurring)
+•	PROF = Final Profit
+________________________________________
+🧾 Expenses System
+•	Employees or admin can log daily expenses (petty cash, transport, etc.).
+•	Option to upload image evidence (e.g., M-Pesa screenshot or receipt).
+•	Admin can define recurring expenses e.g., rent (calculated monthly), electricity(calculated every two weeks), Wi-Fi(calculated monthly),
+________________________________________
+📦 Reports and Storage
+•	At the end of each day:
+o	The system automatically generates an Excel file with all sales and expense details.
+o	File is stored in the admin’s connected Google Sheet (if online).
+o	If offline, the file is saved locally in the /reports folder.
+•	Data is saved using SQLite (local database) for offline operation.
+________________________________________
+📊 Dashboard
+•	Displays:
+o	Total Sales (SP)
+o	Total Expenses (EXPE)
+o	Total Buying Cost (BP)
+o	Final Profit (PROF)
+•	Graphical summary of daily performance.
+________________________________________
+⚖️ TERMS AND CONDITIONS
+Effective Date: 14th October 2025
+Last Updated: 15th October 2025
+1. Acceptance
+By using this Point of Sale (POS) software, you agree to abide by these Terms and Conditions. If you do not agree, discontinue use immediately.
+2. User Accounts
+•	The Admin account controls all data, settings, and permissions.
+•	Employee accounts are limited to authorized sales and expense entry.
+•	All activities under each account are logged for security and audit purposes.
+3. Data Storage
+•	The software stores sales, product, and expense records locally or in your connected cloud (Google Sheets, if enabled).
+•	The user is solely responsible for backing up and securing this data.
+4. Use of the System
+•	The software may only be used for lawful business transactions.
+•	Any misuse, data tampering, or unauthorized access will result in account termination and possible legal action.
+5. Limitations
+•	The developer is not responsible for any data loss due to user error, system failure, or misuse.
+•	The software is provided “as-is” without any warranty or guarantee of uninterrupted service.
+6. Payments & Reports
+•	All sales transactions recorded are the responsibility of the business owner.
+•	Daily reports and exports should be verified for accuracy by the admin.
+7. Updates and Modifications
+•	The developer may release updates or patches to improve functionality or security.
+•	Users should ensure their system is updated regularly to maintain stability and compatibility.
+8. Termination
+•	The admin may revoke any employee account at any time for misconduct, fraud, or violation of company policy.
+9. Liability
+•	The developer shall not be held liable for any business losses, data breaches, or system downtime resulting from use of this software.
+10. Governing Law
+•	These Terms and Conditions are governed by the laws of Kenya.
+

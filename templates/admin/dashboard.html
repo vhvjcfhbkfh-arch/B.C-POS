@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
+    <a href="{{ url_for('export_daily_sales') }}" class="btn btn-success">
+        <i class="bi bi-file-earmark-excel"></i> Export Today's Sales
+    </a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 col-lg mb-3">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <h6 class="text-muted">Sales (SP)</h6>
+                <h3 class="mb-0">KES {{ total_sales|format_number }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-lg mb-3">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <h6 class="text-muted">Buying Cost (BP)</h6>
+                <h3 class="mb-0">KES {{ total_buying_cost|format_number }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-lg mb-3">
+        <div class="card stat-card danger">
+            <div class="card-body">
+                <h6 class="text-muted">Expenses (EXPE)</h6>
+                <h3 class="mb-0">KES {{ total_expenses|format_number }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-lg mb-3">
+        <div class="card stat-card {{ 'success' if profit >= 0 else 'danger' }}">
+            <div class="card-body">
+                <h6 class="text-muted">Profit (PROF)</h6>
+                <h3 class="mb-0">KES {{ profit|format_number }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-lg mb-3">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <h6 class="text-muted">Total Products</h6>
+                <h3 class="mb-0">{{ total_products }}</h3>
+                {% if low_stock_count > 0 %}
+                <small class="text-danger">{{ low_stock_count }} low stock</small>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-trophy"></i> Top Selling Products</h5>
+            </div>
+            <div class="card-body">
+                {% if top_products %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Qty Sold</th>
+                                <th>Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in top_products %}
+                            <tr>
+                                <td>{{ product.product_name }}</td>
+                                <td>{{ product.total_qty }}</td>
+                                <td>KES {{ product.total_sales|format_number }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No sales data yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Sales</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_sales %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Total</th>
+                                <th>Sold By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in recent_sales %}
+                            <tr>
+                                <td>{{ sale.product_name }}</td>
+                                <td>{{ sale.quantity }}</td>
+                                <td>KES {{ sale.total|format_number }}</td>
+                                <td>{{ sale.sold_by }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No sales yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

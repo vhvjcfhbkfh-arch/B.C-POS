@@ -1,0 +1,128 @@
+Let’s define everything you’ll need clearly:
+
+The data structure (like your Google Sheet tables)
+
+The core POS features (Admin vs Employee, sales, stock, profit, expenses, etc.)
+
+How it all fits together in a Python + Flask app — easy to build in Replit
+
+🧩 POINT OF SALE (POS) SOFTWARE — FULL DESCRIPTION (Replit / PC Version)
+🔧 Platform
+
+Language: Python
+
+Framework: Flask (for web-based interface that works on PC)
+
+Database: SQLite (free local database — no need for Google Sheets or server)
+
+Environment: Replit (free to use and run instantly)
+
+🧱 1. DATABASE STRUCTURE
+
+You’ll have 4 main tables:
+
+1. users
+Column	Type	Description
+id	INTEGER (Primary Key)	Auto-increment
+name	TEXT	Full name of user
+email	TEXT	Login email
+password	TEXT	Hashed password
+role	TEXT	“admin” or “employee”
+
+✅ Controls who can access what.
+
+2. products
+Column	Type	Description
+id	INTEGER	Auto ID
+name	TEXT	Product name
+price	REAL	Price per unit
+stock	INTEGER	Quantity in stock
+image	TEXT	Image path or URL
+description	TEXT	Optional details
+
+✅ Admins can add, edit, delete, and restock products.
+✅ Employees can only view and sell.
+
+3. sales
+Column	Type	Description
+id	INTEGER	Auto ID
+product_id	INTEGER	Linked to product
+quantity	INTEGER	Units sold
+total	REAL	Auto = quantity × price
+sold_by	TEXT	User who made the sale
+date	TEXT	Auto-filled current date
+
+✅ Each sale decreases product stock automatically.
+
+4. expenses
+Column	Type	Description
+id	INTEGER	Auto ID
+description	TEXT	Expense reason
+amount	REAL	Amount spent
+date	TEXT	Date of expense
+
+✅ Each entry counts toward daily expense total.
+
+5. profits (calculated, not stored)
+
+Profit = (Sum of Sales) − (Sum of Expenses)
+You’ll compute this dynamically using SQL queries per day.
+
+💻 2. SYSTEM FEATURES
+👑 ADMIN ACCOUNT
+
+Add/edit/delete products
+
+Update stock and prices
+
+View all sales history
+
+View daily profit summary
+
+Add and track expenses
+
+Create and manage employee accounts
+
+View top-selling products
+
+👨‍💼 EMPLOYEE ACCOUNT
+
+View product list with pictures
+
+Search products quickly
+
+Record a sale (select product, enter quantity)
+
+View their own sales history
+
+Cannot edit or delete products
+
+🖼️ 3. USER INTERFACE DESIGN (Flask Web Pages)
+Page	Access	Description
+/login	All	Login screen
+/admin/dashboard	Admin	Overview of sales, stock, profit
+/admin/products	Admin	Add/edit/delete products
+/admin/expenses	Admin	Add and view expenses
+/employee/sell	Employee	Sell product form
+/employee/sales	Employee	View sales made by them
+
+✅ You can add Bootstrap (CSS) to make it look professional.
+
+⚙️ 4. AUTOMATED FUNCTIONS
+
+When an employee records a sale →
+Stock automatically decreases.
+
+When daily expenses are added →
+They appear in dashboard totals.
+
+Profit = Total Sales − Total Expenses (real-time).
+
+📊 5. EXTRA FEATURES YOU ASKED FOR
+
+✅ Product images: shown in both admin and employee panels.
+✅ Expenses subtract from profit: built into dashboard.
+✅ Daily profit tracking: by date filter.
+✅ User role restrictions: admin vs employee.
+✅ Fully offline: No Glide or cloud dependency.
+✅ Can be converted to .exe: using auto-py-to-exe.

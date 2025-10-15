@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Products Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-box-seam"></i> Products Management</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProductModal">
+        <i class="bi bi-plus-circle"></i> Add Product
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>
+                            {% if product.image %}
+                            <img src="{{ url_for('static', filename=product.image) }}" class="product-img" alt="{{ product.name }}">
+                            {% else %}
+                            <div class="product-img bg-secondary d-flex align-items-center justify-content-center text-white">
+                                <i class="bi bi-image"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>{{ product.name }}</td>
+                        <td>KES {{ product.price|format_number }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'danger' if product.stock <= 3 else 'success' }}">
+                                {{ product.stock }}
+                            </span>
+                        </td>
+                        <td>{{ product.description or '-' }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="editProduct({{ product|tojson }})">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <a href="{{ url_for('delete_product', id=product.id) }}" 
+                               class="btn btn-sm btn-danger" 
+                               onclick="return confirm('Delete this product?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No products added yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addProductModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('add_product') }}" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Selling Price (KES)</label>
+                            <input type="number" step="0.01" class="form-control" name="price" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Buying Price (KES)</label>
+                            <input type="number" step="0.01" class="form-control" name="buying_price" value="0">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Stock</label>
+                        <input type="number" class="form-control" name="stock" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Image</label>
+                        <input type="file" class="form-control" name="image" accept="image/*">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="description" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="editProductModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="editProductForm" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" class="form-control" name="name" id="edit_name" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Selling Price (KES)</label>
+                            <input type="number" step="0.01" class="form-control" name="price" id="edit_price" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Buying Price (KES)</label>
+                            <input type="number" step="0.01" class="form-control" name="buying_price" id="edit_buying_price" value="0">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Stock</label>
+                        <input type="number" class="form-control" name="stock" id="edit_stock" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Image</label>
+                        <input type="file" class="form-control" name="image" accept="image/*">
+                        <small class="text-muted">Leave empty to keep current image</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="description" id="edit_description" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function editProduct(product) {
+    document.getElementById('edit_name').value = product.name;
+    document.getElementById('edit_price').value = product.price;
+    document.getElementById('edit_buying_price').value = product.buying_price || 0;
+    document.getElementById('edit_stock').value = product.stock;
+    document.getElementById('edit_description').value = product.description || '';
+    document.getElementById('editProductForm').action = `/admin/products/edit/${product.id}`;
+    
+    var editModal = new bootstrap.Modal(document.getElementById('editProductModal'));
+    editModal.show();
+}
+</script>
+{% endblock %}

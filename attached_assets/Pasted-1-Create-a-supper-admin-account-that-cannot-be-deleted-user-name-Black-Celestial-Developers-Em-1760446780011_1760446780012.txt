@@ -1,0 +1,14 @@
+1.	Create a supper admin account that cannot be deleted: 
+user name: Black Celestial Developers
+Email: blackcelestial254@gmail.com
+Password: Nathan@0792533282
+Phone: 0712062018
+Role: Developer
+Nb will have all the admin power and some extras like changing the terms and conditions (every time the terms is change will update the last time updated)
+2.	In admin account product management window for some reasons, I can’t edit the product (when I click the edit pen, I want to be able to, remove or change the image of the product, edit price (BP&SP) and also change the name of the product)
+3.	In admin account add account management hence will be able to help employee change password if forgotten and user name, change admin password and user name, create new employee and admi account
+	For admin account while registering will be required to provide user name, password(must be at least six characters), phone number, email address, Business Name (e.g., Lobz Tech Hub), Business Type (optional: e.g., Retail, national id, Cyber, CCTV Services), Business Location (e.g., Lodwar Town), Currency (KES by default), Enable daily Excel report auto-upload to Google Sheets: yes/no, Add recurring expenses now: (e.g., Rent, Power, Wi-Fi — can be filled later), 
+	For employee account while registering will be required to provide user name, password(must be at least six characters), phone number, email address, national id, Role/Position (optional, e.g., Cashier, Sales Rep, Shop Assistant), Date of Hire (auto-generated when the account is created), Contract Period (optional field (also add an option to upload contract document in pdf)— e.g., 3 years), Every employee activity should be automatically recorded, add passport that can only be viewed in employee account manager
+N/B: Employee Passwords are encrypted (hashed) before being stored in the database, Employees cannot reset passwords — only admin can, If an employee is terminated, admin marks their account as “Inactive” (instead of deleting) to preserve sales history. The admin can download employee details in pdf format
+4.	In login page add forget password if the account belongs to employee will be asked to contact the admin providing the admin call details bellow, if its employee account procced to verifying his account through email or phone
+5.	In employee account/my sales/my sales history remove the use of KES i.e instead of KES 2000.00 just  use 2,000 and after/end of every column add a total 
